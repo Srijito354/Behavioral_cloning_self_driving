@@ -1,17 +1,19 @@
 import torch
+import numpy as np
 import torch.nn as nn
 from PIL import Image
 from Model import Modela
 from torchvision import transforms
 import torchvision.models as models
-from custom_dataset import Data, DataLoader
+from custom_dataset import Data, DataLoader, WeightedRandomSampler
 
 model = Modela()
-#model.load_state_dict(torch.load("little_bit_unfreezed_models/fine_tuned_resnet_30.pt"))
+model.load_state_dict(torch.load("Cant_care/fine_tuned_resnet_270.pt")) # Best model so far (6th March, 20:51 IST)
 
 transform = transforms.Compose((
+    transforms.Lambda(lambda img: img.crop((0, 60, img.width, img.height - 25))),
     transforms.Resize((224, 224)),
-    transforms.RandomHorizontalFlip(),
+    #transforms.CenterCrop((60, 60)),
     transforms.ToTensor(),
     transforms.Normalize(
         mean=[0.485, 0.456, 0.406],
@@ -19,11 +21,36 @@ transform = transforms.Compose((
     )
 ))
 
-data = Data("driving_log.csv", transform)
-dataloader = DataLoader(data, batch_size = 32, shuffle = True)
+dataset = Data("driving_log.csv", transform)
+
+steering = dataset.df["Steering"].values
+
+hist, bins = np.histogram(steering, bins=25)
+
+bin_ids = np.digitize(steering, bins[:-1])
+
+hist = np.where(hist == 0, 1, hist)
+
+weights = 1.0 / hist[bin_ids - 1]
+
+weights = torch.DoubleTensor(weights)
+
+sampler = WeightedRandomSampler(
+    weights,
+    num_samples=len(weights),
+    replacement=True
+)
+
+dataloader = DataLoader(
+    dataset,
+    batch_size=32,
+    sampler=sampler
+)
+
+#dataloader = DataLoader(data, batch_size = 32, shuffle = True)
 
 criterion = nn.MSELoss()
-optimizer = torch.optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr = 1e-5)
+optimizer = torch.optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr = 1e-7)
 #optimizer = torch.optim.Adam(model.parameters(), lr = 1e-3)
 
 num_epochs = 200
@@ -52,8 +79,8 @@ for epoch in range(num_epochs):
         cumulative_per_epoch_loss.append(loss)
         
     if (epoch+1)%10 == 0:
-        torch.save(model.state_dict(), f"Cant_care/fine_tuned_resnet_{epoch+1}.pt")
+        torch.save(model.state_dict(), f"Cant_care/fine_tuned_resnet_{epoch+1+280}.pt")
 
     print(f"Epoch:{epoch+1}, Average loss:{sum(cumulative_per_epoch_loss)/len(cumulative_per_epoch_loss)}")
 
-torch.save(model.state_dict(), "cant_care/fine_tuned_resnet_final.pt")
+torch.save(model.state_dict(), "cant_care/fine_tuned_resnet_final2.pt")

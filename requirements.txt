@@ -1,0 +1,12 @@
+torch
+torchvision
+numpy
+pillow
+pandas
+
+flask
+gevent
+gevent-websocket
+
+python-socketio==4.6.1
+python-engineio==3.13.2

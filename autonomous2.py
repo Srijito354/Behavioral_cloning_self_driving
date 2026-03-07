@@ -19,19 +19,20 @@ app = socketio.WSGIApp(sio, Flask(__name__))
 speed_limit = 10
 
 model = Modela()
-model.load_state_dict(torch.load("little_bit_unfreezed_models/fine_tuned_resnet_30.pt"))
-#model.load_state_dict(torch.load("Cant_care/fine_tuned_resnet_10.pt"))
+#model.load_state_dict(torch.load("little_bit_unfreezed_models/fine_tuned_resnet_30.pt")) # Best model, so far (6th March, 20:52 IST)
+model.load_state_dict(torch.load("Cant_care/fine_tuned_resnet_400.pt"))
 model.eval()
 
-transform = transforms.Compose([
+transform = transforms.Compose((
+    transforms.Lambda(lambda img: img.crop((0, 60, img.width, img.height - 25))),
     transforms.Resize((224, 224)),
-    transforms.RandomHorizontalFlip(),
+    #transforms.CenterCrop((60, 60)),
     transforms.ToTensor(),
     transforms.Normalize(
         mean=[0.485, 0.456, 0.406],
         std=[0.229, 0.224, 0.225]
     )
-])
+))
 
 '''
 transform = transforms.Compose([
@@ -44,7 +45,8 @@ def send_control(steering, throttle):
     print("Sending!")
     sio.emit('steer', data={
         'steering_angle': str(steering),
-        'throttle':       str(throttle)
+        'throttle':       str(throttle),
+        #'brake': str(brake)
     }, namespace='/')
 
 @sio.on('connect', namespace='/')
@@ -65,9 +67,10 @@ def telemetry(sid, data):
 
         steering = float(torch.tanh(out[:, 0]).item())
         #steering = float(out[:, 0].item())
-        throttle = 1.0 - speed / speed_limit
-        #throttle = float(torch.tanh(out[:, 1]).item())/2.0
+        throttle = float(torch.tanh(out[:, 1]).item())
+        throttle = throttle - speed / speed_limit
         #throttle = 0.3
+        brake = float(out[:, 2].item())
 
         print(f"Steering: {steering:.4f} | Throttle: {throttle:.4f} | Speed: {speed:.2f}")
         #print(f"RAW output: {out}")

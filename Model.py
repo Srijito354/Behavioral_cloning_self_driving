@@ -10,7 +10,7 @@ class Modela(nn.Module):
         super().__init__()
 
         self.model = models.resnet18(weights = models.ResNet18_Weights.DEFAULT)
-        self.model = models.resnet18()
+        #self.model = models.resnet18()
 
         self.classifying_regressor = nn.Sequential(
             nn.Linear(512, 256),

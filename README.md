@@ -33,9 +33,14 @@ This project marks my official entry into the field of robotics, while also show
 
     1. Complete working on the hilly track.
     2. Implement LSTMs for the auto-regressive side of the problem.
-    3. Release a complete dataset in Kaggle to the further lower the bar of entry for people like me willing to get into the field of self-driving and robotics, without being left to handle inherent discrepancies in the problem and simulator, without having to face it head-on themselves.
-    4. Release a complete tutorial on YouTube, but that's been scheduled to later.
+    3. Implement VLAs to boost generalization and urge Udacity to upgrade this project as a test-bed for people willing to learn and experiment on VLAs for self-driving applications, wherein the car acts on text-prompts from users in natural language, much like what a human cab driver would do.
+    4. Release a complete dataset in Kaggle to the further lower the bar of entry for people like me willing to get into the field of self-driving and robotics, without being left to handle inherent discrepancies in the problem and simulator, without having to face it head-on themselves.
+    5. Release a complete tutorial on YouTube, but that's been scheduled to later.
 
 ## Precautionary notes (to be updated more).
     1. Please install only those versions of the libraries, as specified in the requirements.txt file.
         I had a hard time, getting the simulator working in autonomous mode, only to figure out a version mismatch, and believe me when I say, that it's not fun (I missed Holi, because of it)
+
+## Bibliography:
+    [1]Bojarski, M., Del Testa, D., Dworakowski, D., Firner, B., Flepp, B., Goyal, P., ... & Zieba, K. (2016). End to end learning for self-driving cars. arXiv preprint arXiv:1604.07316.
+    [2] Russakovsky, O., Deng, J., Su, H., Krause, J., Satheesh, S., Ma, S., ... & Fei-Fei, L. (2015). Imagenet large scale visual recognition challenge. International journal of computer vision, 115(3), 211-252.
